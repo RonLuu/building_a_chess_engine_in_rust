@@ -222,6 +222,51 @@ impl GameState {
     fn update_castle(&mut self, castle_right_bit: u8) {
         self.castle_right &= !castle_right_bit
     }
+
+    pub fn unapply_move(&mut self, from_square: u8, piece: Piece, en_pass_sq: u8, half_move: u8, castle_right: u8) {
+        let color = piece.color;
+        
+        self.unupdate_full_move(color);
+        self.unupdate_side(color);
+        self.unupdate_half_move(half_move);
+        self.unupdate_en_passant(en_pass_sq);
+        self.unupdate_king_square(piece, from_square, color);
+        self.unupdate_castle(castle_right);
+    }
+    
+    fn unupdate_full_move(&mut self, color: Color) {
+        if color == Color::Black {
+            self.full_move -= 1;
+        }
+    }
+
+    fn unupdate_side(&mut self, color: Color) {
+        self.side = color;
+    }
+
+    fn unupdate_half_move(&mut self, half_move: u8) {
+        self.half_move = half_move;
+    }
+
+    fn unupdate_en_passant(&mut self, en_pass_sq: u8) {
+        self.en_pass_sq = en_pass_sq;
+    }
+
+    fn unupdate_king_square(&mut self, piece: Piece, from_square: u8, color: Color) {
+        if piece.piece_type != PieceType::King {
+            return;
+        }
+        
+        if color == Color::White {
+            self.w_king_sq = from_square;
+        } else {
+            self.b_king_sq = from_square;
+        }
+    }
+
+    fn unupdate_castle(&mut self, castle_right: u8) {
+        self.castle_right = castle_right;
+    }
 }
 
 impl fmt::Display for GameState {
