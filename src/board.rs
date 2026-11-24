@@ -47,22 +47,21 @@ impl Board {
     }
 
     pub fn apply_move(&mut self, from_square: u8, to_square: u8, flag: Option<Flag>, piece: Piece) {
-        
         let color = piece.color;
         // Remove the from piece
         self.place_piece_from_square(from_square as usize, None);
         
         if let Some(Flag::Promotion(promoted_piece_type)) = flag {
             self.handle_promotion(to_square, promoted_piece_type, color);
-        } else {
-            // Add the to piece
-            self.place_piece_from_square(to_square as usize, Some(piece));
+            return;
+        } 
 
-            if flag == Some(Flag::EnPassant) {
-                self.handle_en_passant(from_square, to_square);
-            } else if  flag == Some(Flag::Castle) {
-                self.handle_castle(from_square, to_square, color);
-            } 
+        // Add the to piece
+        self.place_piece_from_square(to_square as usize, Some(piece));
+        match flag {
+            Some(Flag::EnPassant) => self.handle_en_passant(from_square, to_square),
+            Some(Flag::Castle) => self.handle_castle(from_square, to_square, color),
+            _ => {}
         }
     }
     
