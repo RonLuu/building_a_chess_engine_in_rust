@@ -2,13 +2,10 @@ use std::fmt;
 
 use crate::{
     constants::{
-        BLACK_KING_CASTLE_BIT, BLACK_QUEEN_CASTLE_BIT, ROOK_SQUARES, WHITE_KING_CASTLE_BIT,
-        WHITE_QUEEN_CASTLE_BIT,
-    },
-    piece::{Color, Piece, PieceType},
+        BLACK_KING_CASTLE_BIT, BLACK_QUEEN_CASTLE_BIT, EMPTY_EN_PASS_SQ, ROOK_SQUARES, WHITE_KING_CASTLE_BIT, WHITE_QUEEN_CASTLE_BIT,
+    }, piece::{Color, Piece, PieceType},
 };
 
-pub const EMPTY_EN_PASS_SQ: u8 = 64;
 
 #[derive(Debug, Clone)]
 pub struct GameState {
@@ -119,24 +116,37 @@ impl GameState {
     pub fn apply_move(&mut self, from_square: u8, to_square: u8, piece: Piece, is_captured: bool) {
         let color = piece.color;
         
-        // Increment full move
+        self.update_full_move(color);
+        self.update_side(color);
+        self.update_half_move(is_captured, piece);
+        self.update_king_and_castle(piece, to_square, color);
+        self.update_en_passant(piece, from_square, to_square, color);
+        self.update_rook_and_castle(piece, color, from_square, to_square)    
+    }
+
+    fn update_full_move(&mut self, color: Color) {
         if color == Color::Black {
             self.full_move += 1;
         } 
+    }
 
-        // Switch side
-        self.update_side(color);
-        
-        // Reset en pass square
-        self.en_pass_sq = 64;
-        
-        
+    fn update_side(&mut self, color: Color) {
+        if color == Color::White {
+            self.side = Color::Black;
+        } else {
+            self.side = Color::White;
+        }
+    }
+
+    fn update_half_move(&mut self, is_captured: bool, piece: Piece) {
         if is_captured || piece.piece_type == PieceType::Pawn {
             self.half_move = 0;
         } else {
             self.half_move += 1;
         }
+    }
 
+    fn update_king_and_castle(&mut self, piece: Piece, to_square: u8, color: Color) {
         // Update king square
         if piece.piece_type == PieceType::King {
             self.update_king_square(to_square, color);
@@ -149,13 +159,24 @@ impl GameState {
                 self.update_castle(BLACK_QUEEN_CASTLE_BIT);
             }
         }
+    }
+
+    fn update_en_passant(&mut self, piece: Piece, from_square: u8, to_square: u8, color: Color) {
+        // Reset en pass square
+        self.en_pass_sq = 64;
 
         // Update en passant
         if (piece.piece_type == PieceType::Pawn)
             && (from_square as i8 - to_square as i8).abs() == 16 {
-            self.update_en_passant(to_square, color);
+            if color == Color::White {
+                self.en_pass_sq = to_square - 8;
+            } else {
+                self.en_pass_sq = to_square + 8;
+            }
         }
+    }
 
+    fn update_rook_and_castle(&mut self, piece: Piece, color: Color, from_square: u8, to_square: u8) {
         // If rook moves, 
         if piece.piece_type == PieceType::Rook {
             // Remove castle right
@@ -173,7 +194,7 @@ impl GameState {
             }
         }
 
-        // If some thing moves to rook square
+        // If some thing move/capture to rook square
         // Remove castle right
         if to_square == ROOK_SQUARES[0] {
             self.update_castle(WHITE_QUEEN_CASTLE_BIT);
@@ -187,29 +208,14 @@ impl GameState {
         if to_square == ROOK_SQUARES[3] {
             self.update_castle(BLACK_KING_CASTLE_BIT);
         }
+    
     }
-
-    fn update_side(&mut self, color: Color) {
-        if color == Color::White {
-            self.side = Color::Black;
-        } else {
-            self.side = Color::White;
-        }
-    }
-
+    
     fn update_king_square(&mut self, new_king_sq: u8, color: Color) {
         if color == Color::White {
             self.w_king_sq = new_king_sq;
         } else {
             self.b_king_sq = new_king_sq;
-        }
-    }
-
-    fn update_en_passant(&mut self, to_square: u8, color: Color) {
-        if color == Color::White {
-            self.en_pass_sq = to_square - 8;
-        } else {
-            self.en_pass_sq = to_square + 8;
         }
     }
 
