@@ -6,3 +6,4 @@ pub const WHITE_KING_CASTLE_BIT: u8 = 8;
 pub const WHITE_QUEEN_CASTLE_BIT: u8 = 4;
 pub const BLACK_KING_CASTLE_BIT: u8 = 2;
 pub const BLACK_QUEEN_CASTLE_BIT: u8 = 1;
+pub const EMPTY_EN_PASS_SQ: u8 = 64;
