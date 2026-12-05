@@ -11,16 +11,14 @@ mod perft;
 mod undo_info;
 
 
-use crate::{perft::{perft, perft_divide}, position::Position};
+use crate::{chess_move::ChessMove, perft::{perft, perft_divide}, position::Position};
 
 fn main() {
-    let pos = Position::new();
-    let _pos = Position::new_with_fen("8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -");
-    println!("{}",pos);
-    // println!("{}", chess_moves_to_string(&pos.generate_legal_moves()))
-    // for i in 1..5 {
-    //     let count = perft(pos, i);
-    //     println!("{}", count);
-    // }
-    perft_divide(pos, 2);
+    let _pos = Position::new_with_fen("r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1");
+    let mut pos = Position::new();
+    println!("{}", _pos);
+    
+    for depth in 1..5 {
+        println!("{}", perft(&_pos, depth));
+    }
 }

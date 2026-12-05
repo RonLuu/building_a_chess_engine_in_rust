@@ -1,5 +1,10 @@
 use crate::{
-    board::Board, chess_move::{ChessMove, Flag::{self, Castle}}, constants::{WHITE_KING_CASTLE_BIT, WHITE_QUEEN_CASTLE_BIT,BLACK_KING_CASTLE_BIT, BLACK_QUEEN_CASTLE_BIT}, game_state, piece::{Color, PieceType}, position::Position, util::check_sq_in_board,
+    board::Board, chess_move::{
+        ChessMove,
+        Flag,
+    }, constants::{
+        BLACK_KING_CASTLE_BIT, BLACK_QUEEN_CASTLE_BIT, EMPTY_EN_PASS_SQ, WHITE_KING_CASTLE_BIT, WHITE_QUEEN_CASTLE_BIT,
+    }, game_state, piece::{Color, PieceType}, position::Position, util::check_sq_in_board,
 };
 
 impl Position {
@@ -227,32 +232,60 @@ impl Position {
             castle_right & castle_right_bit == castle_right_bit
         }
 
-        fn check_and_add_king_castle_path(pseudo_legal_moves: &mut Vec<ChessMove>, board: &Board, king_sq: u8) {
-            if board.get_piece_from_square((king_sq + 1) as usize).is_none() &&
-                board.get_piece_from_square((king_sq + 2) as usize).is_none() {
-                    pseudo_legal_moves.push(ChessMove { from: king_sq, to: king_sq + 2, flag: Some(Castle) })
+        fn check_and_add_king_castle_path(
+            pseudo_legal_moves: &mut Vec<ChessMove>,
+            board: &Board,
+            king_sq: u8,
+        ) {
+            if board
+                .get_piece_from_square((king_sq + 1) as usize)
+                .is_none()
+                && board
+                    .get_piece_from_square((king_sq + 2) as usize)
+                    .is_none()
+            {
+                pseudo_legal_moves.push(ChessMove {
+                    from: king_sq,
+                    to: king_sq + 2,
+                    flag: Some(Flag::Castle),
+                })
             }
         }
-        
-        fn check_and_add_queen_castle_path(pseudo_legal_moves: &mut Vec<ChessMove>, board: &Board, king_sq: u8) {
-            if board.get_piece_from_square((king_sq - 1) as usize).is_none() &&
-                board.get_piece_from_square((king_sq - 2) as usize).is_none() &&
-                board.get_piece_from_square((king_sq - 3) as usize).is_none() {
-                    pseudo_legal_moves.push(ChessMove { from: king_sq, to: king_sq - 2, flag: Some(Castle) });
+
+        fn check_and_add_queen_castle_path(
+            pseudo_legal_moves: &mut Vec<ChessMove>,
+            board: &Board,
+            king_sq: u8,
+        ) {
+            if board
+                .get_piece_from_square((king_sq - 1) as usize)
+                .is_none()
+                && board
+                    .get_piece_from_square((king_sq - 2) as usize)
+                    .is_none()
+                && board
+                    .get_piece_from_square((king_sq - 3) as usize)
+                    .is_none()
+            {
+                pseudo_legal_moves.push(ChessMove {
+                    from: king_sq,
+                    to: king_sq - 2,
+                    flag: Some(Flag::Castle),
+                });
             }
         }
 
         let (king_bit, queen_bit) = match side {
             Color::White => (WHITE_KING_CASTLE_BIT, WHITE_QUEEN_CASTLE_BIT),
-            Color::Black => (BLACK_KING_CASTLE_BIT, BLACK_QUEEN_CASTLE_BIT)
+            Color::Black => (BLACK_KING_CASTLE_BIT, BLACK_QUEEN_CASTLE_BIT),
         };
 
         if check_castle_right(castle_right, king_bit) {
             check_and_add_king_castle_path(pseudo_legal_moves, board, king_sq)
         }
-        
+
         if check_castle_right(castle_right, queen_bit) {
-            check_and_add_queen_castle_path(pseudo_legal_moves,board, king_sq)
+            check_and_add_queen_castle_path(pseudo_legal_moves, board, king_sq)
         }
     }
 
@@ -416,7 +449,7 @@ impl Position {
             en_passant_sq: u8,
         ) {
             // If there isn't an en passant square
-            if en_passant_sq == game_state::EMPTY_EN_PASS_SQ {
+            if en_passant_sq == EMPTY_EN_PASS_SQ {
                 return;
             }
 

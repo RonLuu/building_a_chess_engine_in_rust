@@ -122,6 +122,26 @@ impl Position {
 
         return undo_info;
     }
+
+    pub fn unmake_move(&mut self, chess_move: &ChessMove, undo_info: &UndoInfo) {
+        let game_state = &mut self.game_state;
+        let board = &mut self.board;
+        
+        let from_square = chess_move.from;
+        let to_square = chess_move.to;
+
+        let to_piece = match board.get_piece_from_square(to_square as usize) {
+            Some(piece) => piece,
+            None => panic!("There should be a piece here")
+        };
+        
+        let prev_en_pass_sq = undo_info.en_pass_sq;
+        let prev_half_move= undo_info.half_move;
+        let prev_castle_right = undo_info.castle_right;
+
+        game_state.unapply_move(from_square, to_piece, prev_en_pass_sq, prev_half_move, prev_castle_right);
+        // board.unapply_move();
+    }
 }
 
 impl fmt::Display for Position {
