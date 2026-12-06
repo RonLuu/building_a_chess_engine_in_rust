@@ -4,11 +4,11 @@ use crate::{
         Flag,
     }, constants::{
         BLACK_KING_CASTLE_BIT, BLACK_QUEEN_CASTLE_BIT, EMPTY_EN_PASS_SQ, WHITE_KING_CASTLE_BIT, WHITE_QUEEN_CASTLE_BIT,
-    }, game_state, piece::{Color, PieceType}, position::Position, util::check_sq_in_board,
+    }, piece::{Color, PieceType}, position::Position, util::check_sq_in_board,
 };
 
 impl Position {
-    pub fn generate_legal_moves(&self) -> Vec<ChessMove> {
+    pub fn generate_legal_moves(&mut self) -> Vec<ChessMove> {
         let mut legal_moves = Vec::new();
         let pseudo_legal_moves: Vec<ChessMove> = self.generate_pseudo_legal_moves();
 
@@ -19,11 +19,17 @@ impl Position {
                 continue;
             }
 
-            let new_position: Position = self.apply_move(pseudo_legal_move);
-            if !new_position.check_legal() {
-                continue;
+            // let new_position: Position = self.apply_move(pseudo_legal_move);
+            // if !new_position.check_legal() {
+            //     continue;
+            // }
+            // legal_moves.push(*pseudo_legal_move);
+
+            let undo_info = self.make_move(pseudo_legal_move);
+            if self.check_legal() {
+                legal_moves.push(*pseudo_legal_move);
             }
-            legal_moves.push(*pseudo_legal_move);
+            self.unmake_move(pseudo_legal_move, &undo_info);
         }
 
         legal_moves
