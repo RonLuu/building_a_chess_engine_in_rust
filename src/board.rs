@@ -4,7 +4,7 @@ use crate::{
     chess_move::Flag, piece::{Color, Piece, PieceType}, util::rank_and_file_to_square
 };
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Board {
     pub squares: [[Option<Piece>; 8]; 8],
 }
@@ -120,6 +120,7 @@ impl Board {
 
     pub fn unapply_move(&mut self, from_square: u8, to_square: u8, flag: Option<Flag>, piece: Piece, captured_piece: Option<Piece>) {
         let color = piece.color;
+
         // The piece returning to `from` is a pawn if this was a promotion
         let original_piece = match flag {
             Some(Flag::Promotion(_)) => Piece { piece_type: PieceType::Pawn, color },
@@ -131,22 +132,11 @@ impl Board {
         // Add the to piece
         self.place_piece_from_square(to_square as usize, captured_piece);
 
-        if let Some(Flag::Promotion(_promoted_piece_type)) = flag {
-            self.handle_demotion(to_square);
-            return;
-        } 
-
-        // Remove the to piece
-        self.place_piece_from_square(to_square as usize, None);
         match flag {
             Some(Flag::EnPassant) => self.handle_de_en_passant(from_square, to_square, color),
             Some(Flag::Castle) => self.handle_de_castle(from_square, to_square, color),
             _ => {}
         }
-    }
-
-    fn handle_demotion(&mut self, to_square: u8) {
-        self.place_piece_from_square(to_square as usize, None);
     }
 
     fn handle_de_en_passant(&mut self, from_square: u8, to_square: u8, color: Color) {

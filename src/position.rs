@@ -7,7 +7,7 @@ use crate::{
 
 const FEN: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Position {
     pub board: Board,
     pub game_state: GameState,
@@ -138,9 +138,10 @@ impl Position {
         let prev_en_pass_sq = undo_info.en_pass_sq;
         let prev_half_move= undo_info.half_move;
         let prev_castle_right = undo_info.castle_right;
+        let prev_captured_piece = undo_info.captured_piece;
 
         game_state.unapply_move(from_square, to_piece, prev_en_pass_sq, prev_half_move, prev_castle_right);
-        // board.unapply_move();
+        board.unapply_move(from_square, to_square, chess_move.flag, to_piece, prev_captured_piece);
     }
 }
 
