@@ -19,12 +19,6 @@ impl Position {
                 continue;
             }
 
-            // let new_position: Position = self.apply_move(pseudo_legal_move);
-            // if !new_position.check_legal() {
-            //     continue;
-            // }
-            // legal_moves.push(*pseudo_legal_move);
-
             let undo_info = self.make_move(pseudo_legal_move);
             if self.check_legal() {
                 legal_moves.push(*pseudo_legal_move);
