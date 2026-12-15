@@ -41,9 +41,7 @@ impl fmt::Display for ChessMove {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let mut str_chess_move: String = String::new();
         str_chess_move.push_str(&(square_to_string(self.from)));
-        str_chess_move.push_str("->");
         str_chess_move.push_str(&(square_to_string(self.to)));
-        str_chess_move.push_str("  ");
         str_chess_move.push_str(&(flag_to_string(self.flag)));
 
         write!(f, "{}", str_chess_move)

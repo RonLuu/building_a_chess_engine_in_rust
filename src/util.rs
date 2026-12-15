@@ -1,4 +1,4 @@
-use crate::chess_move::{ChessMove, Flag};
+use crate::{chess_move::{ChessMove, Flag}, piece::PieceType};
 
 pub fn check_sq_in_board(rank: i8, file: i8) -> bool {
     (0 <= rank && rank < 8) && (0 <= file && file < 8)
@@ -18,9 +18,14 @@ pub fn square_to_string(square: u8) -> String {
 pub fn flag_to_string(flag: Option<Flag>) -> String {
     match flag {
         None => String::new(),
-        Some(Flag::EnPassant) => String::from("En Passant move"),
-        Some(Flag::Castle) => String::from("Castle move"),
-        Some(Flag::Promotion(piece_type)) => piece_type.to_string(),
+        Some(Flag::EnPassant) => String::from(""),
+        Some(Flag::Castle) => String::from(""),
+        Some(Flag::Promotion(PieceType::Bishop)) => String::from("b"),
+        Some(Flag::Promotion(PieceType::King)) => String::from("k"),
+        Some(Flag::Promotion(PieceType::Queen)) => String::from("q"),
+        Some(Flag::Promotion(PieceType::Rook)) => String::from("k"),
+        Some(Flag::Promotion(PieceType::Knight)) => String::from("n"),
+        Some(Flag::Promotion(PieceType::Pawn)) => String::from(""),
     }
 }
 
