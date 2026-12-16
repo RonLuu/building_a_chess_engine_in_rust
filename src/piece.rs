@@ -1,10 +1,20 @@
 use std::fmt;
-
+use crate::constants::{BISHOP_VALUE, KING_VALUE, KNIGHT_VALUE, PAWN_VALUE, QUEEN_VALUE, ROOK_VALUE};
 
 #[derive(Eq, PartialEq, Clone, Copy, Debug)]
 pub enum Color {
     Black,
     White
+}
+
+impl Color {
+    pub fn get_sign(color: Color) -> i32 {
+        if color == Color::White {
+            return 1;
+        } else {
+            return -1;
+        }
+    }
 }
 
 impl fmt::Display for Color {
@@ -24,6 +34,19 @@ pub enum PieceType {
     Rook,
     Queen,
     King
+}
+
+impl PieceType {
+    pub fn get_value(piece_type: PieceType) -> i16 {
+        match piece_type {
+            PieceType::Pawn => PAWN_VALUE,
+            PieceType::Rook => ROOK_VALUE,
+            PieceType::Bishop => BISHOP_VALUE,
+            PieceType::Knight => KNIGHT_VALUE,
+            PieceType::Queen => QUEEN_VALUE,
+            PieceType::King => KING_VALUE,
+        }
+    }
 }
 
 impl fmt::Display for PieceType {
