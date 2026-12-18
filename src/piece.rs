@@ -1,5 +1,5 @@
 use std::fmt;
-use crate::constants::{BISHOP_VALUE, KING_VALUE, KNIGHT_VALUE, PAWN_VALUE, QUEEN_VALUE, ROOK_VALUE};
+use crate::constants::{BISHOP_VALUE, KING_VALUE, KNIGHT_VALUE, PAWN_VALUE, PIECE_SQUARE_TABLE, QUEEN_VALUE, ROOK_VALUE};
 
 #[derive(Eq, PartialEq, Clone, Copy, Debug)]
 pub enum Color {
@@ -37,7 +37,7 @@ pub enum PieceType {
 }
 
 impl PieceType {
-    pub fn get_value(piece_type: PieceType) -> i16 {
+    pub fn get_piece_value(piece_type: PieceType) -> i16 {
         match piece_type {
             PieceType::Pawn => PAWN_VALUE,
             PieceType::Rook => ROOK_VALUE,
@@ -45,6 +45,17 @@ impl PieceType {
             PieceType::Knight => KNIGHT_VALUE,
             PieceType::Queen => QUEEN_VALUE,
             PieceType::King => KING_VALUE,
+        }
+    }
+    
+    pub fn get_piece_index(piece_type: PieceType) -> usize {
+        match piece_type {
+            PieceType::Pawn => 0,
+            PieceType::Knight => 1,
+            PieceType::Bishop => 2,
+            PieceType::Rook => 3,
+            PieceType::Queen => 4,
+            PieceType::King => 5,
         }
     }
 }
@@ -91,6 +102,13 @@ impl Piece {
 
             _ => panic!("Illegal FEN: Wrong character piece")
         }
+    }
+
+    pub fn get_place_value(piece: Piece, row: usize, col: usize) -> i16 {
+        let row_table = if piece.color == Color::White { 7 - row } else { row };
+        let col_table = col;
+        let piece_index = PieceType::get_piece_index(piece.piece_type);
+        return PIECE_SQUARE_TABLE[piece_index][row_table][col_table]
     }
 }
 

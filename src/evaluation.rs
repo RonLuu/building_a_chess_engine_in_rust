@@ -1,7 +1,6 @@
-
 use crate::{
     board::Board,
-    piece::{Color, PieceType},
+    piece::{Color, Piece, PieceType},
     position::Position,
 };
 
@@ -18,14 +17,67 @@ impl Position {
                     None => {}
                     Some(piece) => {
                         let sign: Score = Color::get_sign(piece.color);
-                        let value = PieceType::get_value(piece.piece_type) as i32;
-
-                        score += sign * (value as Score)
+                        let piece_value = PieceType::get_piece_value(piece.piece_type);
+                        let place_value = Piece::get_place_value(piece, row, col);
+                        score += sign * (piece_value as Score + place_value as Score)
                     }
                 }
             }
         }
 
         score
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{position::Position, util::mirror_fen};
+    #[test]
+    fn test_white_pawn_evaluation() {
+        let position = Position::new_with_fen("8/8/8/8/8/8/7P/8 w KQkq - 0 1");
+        assert_eq!(105, position.evaluate());
+        let position = Position::new_with_fen("8/7P/8/8/8/8/8/8 w KQkq - 0 1");
+        assert_eq!(150, position.evaluate());
+    }
+
+    #[test]
+    fn test_black_pawn_evaluation() {
+        let position = Position::new_with_fen("8/7p/8/8/8/8/8/8 w KQkq - 0 1");
+        assert_eq!(-105, position.evaluate());
+        let position = Position::new_with_fen("8/8/8/8/8/8/7p/8 w KQkq - 0 1");
+        assert_eq!(-150, position.evaluate());
+    }
+
+    #[test]
+    fn test_white_asymmetric_evaluation() {
+        let position = Position::new_with_fen("1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1");
+        assert_eq!(105, position.evaluate());
+    }
+
+    #[test]
+    fn test_black_asymmetric_evaluation() {
+        let position = Position::new_with_fen("2r5/R7/8/8/8/8/1p6/1k1K4 w KQkq - 0 1");
+        assert_eq!(-105, position.evaluate());
+    }
+
+    #[test]
+    fn test_evaluation() {
+        let fens = [ 
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1".to_string(),
+            "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -".to_string(),
+            "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1".to_string(),
+            "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1".to_string(),
+            "r2q1rk1/pP1p2pp/Q4n2/bbp1p3/Np6/1B3NBn/pPPP1PPP/R3K2R b KQ - 0 1".to_string(),
+            "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8".to_string(),
+        ];
+
+        for fen in &fens {
+            let position = Position::new_with_fen(fen);
+            
+            let mirrored_fen = mirror_fen(fen);
+            let mirrored_position = Position::new_with_fen(&mirrored_fen);
+
+            assert_eq!(position.evaluate(), -mirrored_position.evaluate())
+        }
     }
 }
