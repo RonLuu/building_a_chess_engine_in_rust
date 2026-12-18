@@ -41,3 +41,51 @@ pub fn chess_moves_to_string(chess_moves: &Vec<ChessMove>) -> String{
     }
     str_chess_moves
 }
+
+pub fn mirror_fen(fen: &str) -> String {
+    let mut start_index: usize = 0;
+    let mut end_index: usize = 0;
+    let mut ranks: Vec<String> = vec![];
+    for _ in 0..7 {
+        while fen.chars().nth(end_index) != Some('/') {
+            end_index += 1;
+        }
+        let mut rank = String::from("");
+        for c in fen[start_index..end_index].chars() {
+            if c.is_lowercase() {
+                rank.push(c.to_ascii_uppercase());
+            } else {
+                rank.push(c.to_ascii_lowercase());
+            }
+        }
+
+        ranks.insert(0, rank.to_string());
+        end_index += 1;
+        start_index = end_index;
+    }
+    
+    while fen.chars().nth(end_index) != Some(' ') {
+        end_index += 1;
+    }
+    let mut rank = String::from("");
+    for c in fen[start_index..end_index].chars() {
+        if c.is_lowercase() {
+            rank.push(c.to_ascii_uppercase());
+        } else {
+            rank.push(c.to_ascii_lowercase());
+        }
+    }
+
+
+    ranks.insert(0, rank.to_string());
+    
+    let mut mirrored_fen = String::from("");
+    for rank_index in 0..7 {
+        mirrored_fen.push_str(&ranks[rank_index].to_string());
+        mirrored_fen.push_str("/");
+    }
+    mirrored_fen.push_str(&ranks[7].to_string());
+    mirrored_fen.push_str(&fen[end_index..fen.len()].to_string());
+
+    mirrored_fen
+}
