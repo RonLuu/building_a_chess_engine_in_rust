@@ -27,11 +27,17 @@ impl Position {
 
         score
     }
+
+    pub fn evaluate_relative(&self) -> Score {
+        let side = self.game_state.side;
+        let score = Color::get_sign(side) * self.evaluate();
+        score
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::{position::Position, util::mirror_fen};
+    use crate::{position::{self, Position}, util::mirror_fen};
     #[test]
     fn test_white_pawn_evaluation() {
         let position = Position::new_with_fen("8/8/8/8/8/8/7P/8 w KQkq - 0 1");
@@ -79,5 +85,17 @@ mod tests {
 
             assert_eq!(position.evaluate(), -mirrored_position.evaluate())
         }
+    }
+    
+    #[test]
+    fn test_evaluation_relative() {
+        let fens = [ 
+            "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+            "1K1k4/1P6/8/8/8/8/r7/2R5 b - - 0 1",
+        ];
+        let white_position = position::Position::new_with_fen(fens[0]);
+        let black_position = position::Position::new_with_fen(fens[1]);
+        assert_eq!(white_position.evaluate(), black_position.evaluate());
+        assert_eq!(white_position.evaluate(), -black_position.evaluate_relative());
     }
 }
