@@ -11,6 +11,7 @@ impl Board {
             || Self::is_attacked_by_queen(&self, square, attacking_color)
             || Self::is_attacked_by_bishop(&self, square, attacking_color)
             || Self::is_attacked_by_knight(&self, square, attacking_color)
+            || Self::is_attacked_by_king(&self, square, attacking_color)
     }
 
     fn is_attacked_by_knight(&self, square: u8, attacking_color: Color) -> bool {
@@ -115,6 +116,40 @@ impl Board {
         );
     }
 
+    fn is_attacked_by_king(&self, square: u8, attacking_color: Color) -> bool {
+        let king_directions: [(i8, i8); 8] = [
+            (1, 1),
+            (1, 0),
+            (1, -1),
+            (-1, 1),
+            (-1, 0),
+            (-1, -1),
+            (0, 1),
+            (0, -1),
+        ];
+
+        let current_rank = square / 8;
+        let current_file = square % 8;
+
+        for direction in king_directions {
+            let new_rank: i8 = (current_rank as i8) + direction.0;
+            let new_file: i8 = (current_file as i8) + direction.1;
+
+            if check_sq_in_board(new_rank, new_file) {
+                
+                match self.get_piece(new_rank as usize, new_file as usize) {
+                    None => {}
+                    Some(piece) => {
+                        if piece.piece_type == PieceType::King && piece.color == attacking_color {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
     fn is_attacked_by_sliding_piece(
         &self,
         square: u8,
