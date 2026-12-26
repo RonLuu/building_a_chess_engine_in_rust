@@ -82,3 +82,28 @@ pub fn get_value(position: &mut Position, depth: u8, num_of_node: &mut u32) -> S
         return get_black_value(position, depth, num_of_node);
     }
 }
+
+pub fn get_best_move(position: &mut Position, depth: u8, num_of_node: &mut u32) -> Option<ChessMove> {
+    let depth = depth.max(1);
+    let legal_moves = position.generate_legal_moves();
+    if legal_moves.is_empty() {
+        return None;
+    }
+
+    let side = position.game_state.side;
+    let mut best_move = None;
+    let mut best_score = -i32::MAX;
+    for chess_move in legal_moves {
+        let undo_info = position.make_move(&chess_move);
+        let current_score = get_value(position, depth - 1, num_of_node) * Color::get_sign(side);
+
+        if current_score > best_score {
+            best_move = Some(chess_move);
+            best_score = current_score;
+        }
+
+        position.unmake_move(&chess_move, &undo_info);
+    }
+
+    best_move
+}
