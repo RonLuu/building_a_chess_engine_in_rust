@@ -1,3 +1,4 @@
+pub type Score = i32;
 
 // pub const END_RANKS:[u8; 2] = [0, 7];
 // pub const EN_PASSANT_RANKS:[u8; 2] = [3, 4];
@@ -73,3 +74,4 @@ pub const PIECE_SQUARE_TABLE: [[[i16; 8]; 8]; 6] = [
         [ 20, 30, 10,  0,  0, 10, 30, 20],
     ],
 ];
+pub const MATE: i32 = 30000;

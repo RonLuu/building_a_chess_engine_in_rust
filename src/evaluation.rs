@@ -2,9 +2,8 @@ use crate::{
     board::Board,
     piece::{Color, Piece, PieceType},
     position::Position,
+    constants::Score
 };
-
-type Score = i32;
 
 impl Position {
     pub fn evaluate(&self) -> Score {
